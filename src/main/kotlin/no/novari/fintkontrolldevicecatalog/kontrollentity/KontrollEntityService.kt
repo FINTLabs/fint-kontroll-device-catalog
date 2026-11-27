@@ -12,7 +12,9 @@ import no.novari.fintkontrolldevicecatalog.service.CacheService
 import no.novari.fintkontrolldevicecatalog.service.KontrollEntityMappingService
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
@@ -101,12 +103,12 @@ class KontrollEntityService(
                 DeviceGroupSpecification.deviceInOrgUnitValidForUser(orgUnits),
             )
 
-        val allDeviceGroups = deviceGroupRepository.findAll(deviceGroupSpecification, pageRequest)
+        val allDeviceGroups = deviceGroupRepository.findAll(deviceGroupSpecification, withDefaultNameSort(pageRequest))
         return allDeviceGroups.map(kontrollEntityMappingService::mapDeviceGroupToKontrollDeviceGroup)
     }
 
     fun findAllDevicesPaged(pageRequest: Pageable): Page<KontrollDevice> {
-        val allDevices = deviceRepository.findAll(pageRequest)
+        val allDevices = deviceRepository.findAll(withDefaultNameSort(pageRequest))
 
         return allDevices.map { kontrollEntityMappingService.mapDeviceToKontrollDevice(it) }
     }
@@ -117,17 +119,18 @@ class KontrollEntityService(
         search: String?,
     ): Page<KontrollDevice> {
         val searchTerm = search?.trim()
+        val sortedPageRequest = memberPageable(pageRequest)
         val devicesPage: Page<Device> =
             if (searchTerm.isNullOrEmpty()) {
                 deviceGroupMembershipRepository.getDevicesInDeviceGroupByDeviceGroupIdPaged(
                     id,
-                    pageRequest,
+                    sortedPageRequest,
                 )
             } else {
                 deviceGroupMembershipRepository.getDevicesInDeviceGroupByDeviceGroupIdPagedWithSearch(
                     id,
                     searchTerm,
-                    pageRequest,
+                    sortedPageRequest,
                 )
             }
 
@@ -171,8 +174,28 @@ class KontrollEntityService(
                 DeviceGroupSpecification.deviceInOrgUnitValidForUser(requestedOrgUnitsAndInScope),
             )
 
-        val allDeviceGroups = deviceGroupRepository.findAll(deviceGroupSpecification, pageRequest)
+        val allDeviceGroups = deviceGroupRepository.findAll(deviceGroupSpecification, withDefaultNameSort(pageRequest))
         return allDeviceGroups.map(kontrollEntityMappingService::mapDeviceGroupToKontrollDeviceGroup)
+    }
+
+    private fun withDefaultNameSort(pageRequest: Pageable, propertyPrefix: String = ""): Pageable {
+        if (pageRequest.sort.isSorted) return pageRequest
+
+        val sort = Sort.by(
+            Sort.Order.asc("${propertyPrefix}name").ignoreCase(),
+            Sort.Order.asc("${propertyPrefix}id"),
+        )
+        return PageRequest.of(pageRequest.pageNumber, pageRequest.pageSize, sort)
+    }
+
+    private fun memberPageable(pageRequest: Pageable): Pageable {
+        if (pageRequest.sort.isUnsorted) return withDefaultNameSort(pageRequest, "device.")
+
+        val sort = Sort.by(pageRequest.sort.map { order ->
+            val property = if (order.property.startsWith("device.")) order.property else "device.${order.property}"
+            order.withProperty(property)
+        }.toList())
+        return PageRequest.of(pageRequest.pageNumber, pageRequest.pageSize, sort)
     }
 
     companion object {

@@ -106,11 +106,14 @@ Topic names are built with the configured Novari/FINT topic prefix parameters, i
 The API is exposed under `/api`:
 
 - `GET /api/devicegroups`
+- `GET /api/devicegroups/v1`
 - `GET /api/devicegroups/{id}`
 - `GET /api/devices`
 - `GET /api/devices/{id}`
 - `GET /api/devicegroups/{id}/members`
 - `POST /api/devicegroups/publishAllDeviceGroupsDevicesMembership`
+
+Paged device group and device lists (including `/api/devicegroups/v1` and group members) default to case-insensitive name order, with unnamed devices last. A `sort` query parameter overrides this default.
 
 The `publishAllDeviceGroupsDevicesMembership` endpoint republishes all persisted device groups, devices, and memberships. It is protected with `@OnlyDevelopers`.
 
