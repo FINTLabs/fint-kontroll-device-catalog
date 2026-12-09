@@ -21,6 +21,7 @@ interface DeviceGroupRepository :
             select count(dgm)
             from DeviceGroupMembership dgm
             where dgm.deviceGroup.id = :groupId
+            and dgm.membershipStatus = 'ACTIVE'
         )
         where g.id = :groupId
         """,

@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 
 interface DeviceGroupMembershipRepository : JpaRepository<DeviceGroupMembership, DeviceGroupMembershipId> {
-    @Query("select d.device from DeviceGroupMembership d where d.deviceGroup.id = :id")
+    @Query("select d.device from DeviceGroupMembership d where d.deviceGroup.id = :id and d.membershipStatus = 'ACTIVE'")
     fun getDevicesInDeviceGroupByDeviceGroupIdPaged(
         @Param("id") id: Long,
         pageable: Pageable,
@@ -18,6 +18,7 @@ interface DeviceGroupMembershipRepository : JpaRepository<DeviceGroupMembership,
         select d.device
         from DeviceGroupMembership d
         where d.deviceGroup.id = :id
+        and d.membershipStatus = 'ACTIVE'
         and lower(coalesce(d.device.name, '')) like lower(concat('%', :search, '%'))
         """,
     )
