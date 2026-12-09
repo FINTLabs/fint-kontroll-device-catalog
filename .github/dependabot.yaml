@@ -9,6 +9,11 @@ updates:
     labels:
       - dependencies
       - backend
+    groups:
+      gradle-minor-patch:
+        update-types:
+          - minor
+          - patch
     ignore:
       - dependency-name: "org.springframework*"
         update-types:
@@ -21,3 +26,18 @@ updates:
     labels:
       - dependencies
       - github-actions
+    groups:
+      github-actions-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      docker-minor-patch:
+        update-types:
+          - minor
+          - patch
