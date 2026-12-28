@@ -6,7 +6,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.ResponseEntity
 
 object KontrollEntityControllerResponse {
-    fun <T> toPage(
+    fun <T : Any> toPage(
         list: List<T>,
         paging: Pageable,
     ): Page<T> =
@@ -16,7 +16,7 @@ object KontrollEntityControllerResponse {
             list.size.toLong(),
         )
 
-    fun <T> pageResponse(
+    fun <T : Any> pageResponse(
         page: Page<T>,
         itemKey: String,
     ): ResponseEntity<Map<String, Any?>> =
